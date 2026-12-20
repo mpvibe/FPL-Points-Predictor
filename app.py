@@ -1,3 +1,4 @@
+import html
 import streamlit as st
 from utils.data import (
     ENGINE_DESCRIPTIONS,
@@ -5,6 +6,7 @@ from utils.data import (
     build_demo_squad,
     fetch_manager_squad,
     load_all_data,
+    load_last_updated,
     resolve_model_columns,
 )
 from utils.styles import inject_global_styles
@@ -26,6 +28,7 @@ except Exception as e:
 
 start_gw = int(summary_5gw_df['start_gw'].iloc[0])
 end_gw = int(summary_5gw_df['end_gw'].iloc[0])
+last_updated_label = load_last_updated(start_gw)
 
 # Define clean multi-page navigation (placed at top of sidebar cleanly)
 pages = [
@@ -103,6 +106,11 @@ with st.sidebar:
     elif st.session_state.get("demo_mode"):
         st.info("🎮 Demo Preview XI active")
 
+    st.markdown(
+        f'<div class="update-pill">🕒 {html.escape(last_updated_label)}</div>',
+        unsafe_allow_html=True,
+    )
+
 st.session_state["_ctx"] = {
     "df_history": df_history,
     "summary_5gw_df": summary_5gw_df,
@@ -114,6 +122,7 @@ st.session_state["_ctx"] = {
     "pts_col": pts_col,
     "brk_pts_col": brk_pts_col,
     "model_short": model_short,
+    "last_updated_label": last_updated_label,
     "manager_id": manager_id,
     "free_transfers": free_transfers,
     "bank_itb": bank_itb,

@@ -1,3 +1,4 @@
+import html
 import streamlit as st
 from utils.styles import render_kpi_cards
 
@@ -7,13 +8,14 @@ sum_df = ctx["summary_5gw_df"]
 pts_col = ctx["pts_col"]
 model_short = ctx["model_short"]
 horizon_tag = ctx["horizon_tag"]
+last_updated_label = ctx["last_updated_label"]
 start_gw = ctx["start_gw"]
 squad_res = ctx["squad_res"]
 manager_id = ctx["manager_id"]
 
 st.markdown(f"## ⚽ FPL Intelligence & Transfer Hub")
 st.markdown(
-    f'<div class="page-lead">Planning Window: <b>{horizon_tag}</b> &nbsp;•&nbsp; Active Engine: <b>{model_short}</b></div>',
+    f'<div class="page-lead">Planning Window: <b>{html.escape(horizon_tag)}</b> &nbsp;•&nbsp; Active Engine: <b>{html.escape(model_short)}</b> &nbsp;•&nbsp; 🕒 {html.escape(last_updated_label)}</div>',
     unsafe_allow_html=True,
 )
 

@@ -1,8 +1,16 @@
+import json
 import os
+from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 import requests
 import streamlit as st
+
+try:
+    from zoneinfo import ZoneInfo
+    _TORONTO_TZ = ZoneInfo("America/Toronto")
+except Exception:
+    _TORONTO_TZ = timezone(timedelta(hours=-5), "EST")
 
 
 ENGINE_OPTIONS = [
@@ -224,3 +232,27 @@ def merge_picks_with_summary(picks_df: pd.DataFrame, summary_5gw_df: pd.DataFram
             merged[num_col] = merged[num_col].fillna(0.0)
     merged['is_starter'] = merged['position_x'] <= 11
     return merged
+
+
+@st.cache_data(ttl=300, max_entries=4)
+def load_last_updated(fallback_gw: int) -> str:
+    """Returns a compact Toronto-local timestamp string for the latest dataset update."""
+    json_path = "data/last_updated.json"
+    if os.path.exists(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                payload = json.load(f)
+            disp = str(payload.get("toronto_display", "")).strip()
+            gw = int(payload.get("next_gw", fallback_gw))
+            if disp:
+                return f"Updated: {disp} • GW {gw}"
+        except Exception:
+            pass
+
+    sum_path = "data/upcoming_5gw_summary.csv" if os.path.exists("data/upcoming_5gw_summary.csv") else "upcoming_5gw_summary.csv"
+    if os.path.exists(sum_path):
+        dt = datetime.fromtimestamp(os.path.getmtime(sum_path), tz=_TORONTO_TZ)
+        disp = dt.strftime("%b %d, %I:%M %p %Z").replace(" 0", " ")
+        return f"Updated: {disp} • GW {int(fallback_gw)}"
+
+    return f"GW {int(fallback_gw)}"

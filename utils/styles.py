@@ -160,12 +160,23 @@ def inject_global_styles():
             border-radius: 999px;
             margin-bottom: 8px;
         }}
-        /* Page Subtitle Strip */
+        /* Page Subtitle Strip & Sidebar Timestamp Pill */
         .page-lead {{
             color: {sand_10};
             font-size: 0.92rem;
             margin-top: -4px;
             margin-bottom: 12px;
+        }}
+        .update-pill {{
+            background: {hex_to_rgba(sec_25, 0.16)};
+            border: 1px solid {hex_to_rgba(sec_25, 0.45)};
+            color: {cream_5};
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            line-height: 1.35;
         }}
         /* Classic FPL Pitch Styling (preserved per user preference) */
         .fpl-pitch {{
