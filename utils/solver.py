@@ -39,9 +39,14 @@ def solve_fpl_transfers(
 
     for mode, target_k in scenarios:
         prob = pulp.LpProblem(f"FPL_Opt_{mode}_{target_k}", pulp.LpMaximize)
-        x = pulp.LpVariable.dicts("squad", players, cat="Binary")
-        s = pulp.LpVariable.dicts("start", players, cat="Binary")
-        c = pulp.LpVariable.dicts("capt", players, cat="Binary")
+        if hasattr(prob, "add_variable_dicts"):
+            x = prob.add_variable_dicts("squad", players, cat="Binary")
+            s = prob.add_variable_dicts("start", players, cat="Binary")
+            c = prob.add_variable_dicts("capt", players, cat="Binary")
+        else:
+            x = pulp.LpVariable.dicts("squad", players, cat="Binary")
+            s = pulp.LpVariable.dicts("start", players, cat="Binary")
+            c = pulp.LpVariable.dicts("capt", players, cat="Binary")
 
         prob += pulp.lpSum([
             healthy_pool.loc[i, pts_column] * s[i] +
@@ -85,13 +90,18 @@ def solve_fpl_transfers(
             owned_indices = healthy_pool[healthy_pool['is_owned'] == 1].index
             prob += pulp.lpSum([x[i] for i in owned_indices]) == 15 - target_k
 
-        prob.solve(pulp.PULP_CBC_CMD(msg=False))
+        solver = pulp.PULP_CBC_CMD(msg=False) if hasattr(pulp, "PULP_CBC_CMD") else None
+        prob.solve(solver) if solver is not None else prob.solve()
         if pulp.LpStatus[prob.status] != "Optimal":
             continue
 
-        chosen_squad = healthy_pool[[x[i].varValue > 0.5 for i in players]].copy()
-        chosen_squad['is_starter'] = [1 if s[i].varValue > 0.5 else 0 for i in chosen_squad.index]
-        chosen_squad['is_captain'] = [1 if c[i].varValue > 0.5 else 0 for i in chosen_squad.index]
+        def _val(var):
+            v = var.value() if hasattr(var, "value") else var.varValue
+            return float(v) if v is not None else 0.0
+
+        chosen_squad = healthy_pool[[_val(x[i]) > 0.5 for i in players]].copy()
+        chosen_squad['is_starter'] = [1 if _val(s[i]) > 0.5 else 0 for i in chosen_squad.index]
+        chosen_squad['is_captain'] = [1 if _val(c[i]) > 0.5 else 0 for i in chosen_squad.index]
 
         xi_pts = (
             (chosen_squad['is_starter'] * chosen_squad[pts_column]).sum() +

@@ -1,5 +1,7 @@
 {
-  "updated_at_iso": "2026-12-19T22:40:32.600532-05:00",
+  "updated_at_iso": "2026-12-19T22:40:32.589202-05:00",
   "toronto_display": "Dec 19, 10:40 PM EST",
+  "last_completed_gw": 15,
+  "current_gw": 16,
   "next_gw": 17
 }

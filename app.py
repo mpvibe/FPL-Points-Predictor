@@ -28,7 +28,7 @@ except Exception as e:
 
 start_gw = int(summary_5gw_df['start_gw'].iloc[0])
 end_gw = int(summary_5gw_df['end_gw'].iloc[0])
-last_updated_label = load_last_updated(start_gw)
+update_info = load_last_updated(start_gw, df_history)
 
 # Define clean multi-page navigation (placed at top of sidebar cleanly)
 pages = [
@@ -107,7 +107,10 @@ with st.sidebar:
         st.info("🎮 Demo Preview XI active")
 
     st.markdown(
-        f'<div class="update-pill">🕒 {html.escape(last_updated_label)}</div>',
+        f'<div class="update-pill">'
+        f'<div>📊 {html.escape(update_info["gw_status"])}</div>'
+        f'<div style="opacity:0.85;margin-top:2px;">🕒 {html.escape(update_info["time_label"])}</div>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -122,7 +125,7 @@ st.session_state["_ctx"] = {
     "pts_col": pts_col,
     "brk_pts_col": brk_pts_col,
     "model_short": model_short,
-    "last_updated_label": last_updated_label,
+    "update_info": update_info,
     "manager_id": manager_id,
     "free_transfers": free_transfers,
     "bank_itb": bank_itb,

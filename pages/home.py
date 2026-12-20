@@ -8,14 +8,14 @@ sum_df = ctx["summary_5gw_df"]
 pts_col = ctx["pts_col"]
 model_short = ctx["model_short"]
 horizon_tag = ctx["horizon_tag"]
-last_updated_label = ctx["last_updated_label"]
+update_info = ctx["update_info"]
 start_gw = ctx["start_gw"]
 squad_res = ctx["squad_res"]
 manager_id = ctx["manager_id"]
 
 st.markdown(f"## ⚽ FPL Intelligence & Transfer Hub")
 st.markdown(
-    f'<div class="page-lead">Planning Window: <b>{html.escape(horizon_tag)}</b> &nbsp;•&nbsp; Active Engine: <b>{html.escape(model_short)}</b> &nbsp;•&nbsp; 🕒 {html.escape(last_updated_label)}</div>',
+    f'<div class="page-lead">Planning Window: <b>{html.escape(horizon_tag)}</b> &nbsp;•&nbsp; Active Engine: <b>{html.escape(model_short)}</b> &nbsp;•&nbsp; <b>{html.escape(update_info["gw_status"])}</b> &nbsp;•&nbsp; 🕒 {html.escape(update_info["time_label"])}</div>',
     unsafe_allow_html=True,
 )
 

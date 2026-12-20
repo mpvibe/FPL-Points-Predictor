@@ -235,24 +235,49 @@ def merge_picks_with_summary(picks_df: pd.DataFrame, summary_5gw_df: pd.DataFram
 
 
 @st.cache_data(ttl=300, max_entries=4)
-def load_last_updated(fallback_gw: int) -> str:
-    """Returns a compact Toronto-local timestamp string for the latest dataset update."""
+def load_last_updated(fallback_gw: int, hist_df: pd.DataFrame = None) -> dict:
+    """Returns Toronto timestamp + synced/live GW status strings for sidebar and home page."""
+    synced_gw = None
+    if hist_df is not None and not hist_df.empty and "season" in hist_df.columns and "GW" in hist_df.columns:
+        cur_season = hist_df[hist_df["season"] == "2026-27"]
+        if not cur_season.empty:
+            synced_gw = int(cur_season["GW"].max())
+
+    disp = ""
+    cur_gw = None
+    next_gw = int(fallback_gw)
     json_path = "data/last_updated.json"
     if os.path.exists(json_path):
         try:
             with open(json_path, "r", encoding="utf-8") as f:
                 payload = json.load(f)
             disp = str(payload.get("toronto_display", "")).strip()
-            gw = int(payload.get("next_gw", fallback_gw))
-            if disp:
-                return f"Updated: {disp} • GW {gw}"
+            if "last_completed_gw" in payload:
+                synced_gw = int(payload["last_completed_gw"])
+            if "current_gw" in payload:
+                cur_gw = int(payload["current_gw"])
+            if "next_gw" in payload:
+                next_gw = int(payload["next_gw"])
         except Exception:
             pass
 
-    sum_path = "data/upcoming_5gw_summary.csv" if os.path.exists("data/upcoming_5gw_summary.csv") else "upcoming_5gw_summary.csv"
-    if os.path.exists(sum_path):
-        dt = datetime.fromtimestamp(os.path.getmtime(sum_path), tz=_TORONTO_TZ)
-        disp = dt.strftime("%b %d, %I:%M %p %Z").replace(" 0", " ")
-        return f"Updated: {disp} • GW {int(fallback_gw)}"
+    if not disp:
+        sum_path = "data/upcoming_5gw_summary.csv" if os.path.exists("data/upcoming_5gw_summary.csv") else "upcoming_5gw_summary.csv"
+        if os.path.exists(sum_path):
+            dt = datetime.fromtimestamp(os.path.getmtime(sum_path), tz=_TORONTO_TZ)
+            disp = dt.strftime("%b %d, %I:%M %p %Z").replace(" 0", " ")
 
-    return f"GW {int(fallback_gw)}"
+    if synced_gw is None:
+        synced_gw = max(0, next_gw - 1)
+    if cur_gw is None:
+        cur_gw = max(synced_gw, next_gw - 1)
+
+    gw_status = f"Synced thru GW {synced_gw} • GW {cur_gw} Live" if cur_gw > synced_gw else f"Synced thru GW {synced_gw}"
+    time_label = f"Updated: {disp}" if disp else f"Next GW {next_gw}"
+    return {
+        "gw_status": gw_status,
+        "time_label": time_label,
+        "synced_gw": synced_gw,
+        "current_gw": cur_gw,
+        "next_gw": next_gw,
+    }
